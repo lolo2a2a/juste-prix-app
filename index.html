@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#B75A32">
+<meta name="description" content="Outil de tarification pour laboratoire de prothese dentaire">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Le Juste Prix</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --bg: #F3ECE0;
+    --surface: #FFFEFB;
+    --surface-2: #FBF4E9;
+    --border: #E2D5C1;
+    --ink: #2B2620;
+    --ink-soft: #756A5C;
+    --ink-faint: #9C917F;
+    --accent: #B75A32;
+    --accent-ink: #6E3418;
+    --accent-soft: #F1DCC9;
+    --teal: #2F6E63;
+    --teal-soft: #DCEEEA;
+    --red: #B3402B;
+    --red-soft: #F3DCD5;
+    --amber: #9A6B12;
+    --amber-soft: #F1E3C4;
+    --shadow: 0 1px 2px rgba(43,38,32,0.06), 0 6px 16px -8px rgba(43,38,32,0.18);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg: #1C1712;
+      --surface: #262019;
+      --surface-2: #2E271E;
+      --border: #453B2E;
+      --ink: #F1E9DB;
+      --ink-soft: #C4B8A4;
+      --ink-faint: #8E8271;
+      --accent: #E08A54;
+      --accent-ink: #FBD8BE;
+      --accent-soft: #4A3320;
+      --teal: #6FBDAE;
+      --teal-soft: #1F3A34;
+      --red: #E2685A;
+      --red-soft: #472823;
+      --amber: #D9AE55;
+      --amber-soft: #3E3319;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 20px -10px rgba(0,0,0,0.5);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg: #1C1712;
+    --surface: #262019;
+    --surface-2: #2E271E;
+    --border: #453B2E;
+    --ink: #F1E9DB;
+    --ink-soft: #C4B8A4;
+    --ink-faint: #8E8271;
+    --accent: #E08A54;
+    --accent-ink: #FBD8BE;
+    --accent-soft: #4A3320;
+    --teal: #6FBDAE;
+    --teal-soft: #1F3A34;
+    --red: #E2685A;
+    --red-soft: #472823;
+    --amber: #D9AE55;
+    --amber-soft: #3E3319;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 20px -10px rgba(0,0,0,0.5);
+  }
+
+  *{ box-sizing: border-box; }
+  html{ color-scheme: light dark; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Work Sans', system-ui, -apple-system, sans-serif;
+    font-size:15px; line-height:1.5;
+  }
+  h1,h2,h3{ font-family:'Fraunces', Georgia, serif; text-wrap:balance; margin:0; }
+  .num{ font-family:'Space Mono', ui-monospace, monospace; font-variant-numeric:tabular-nums; }
+  a{ color:var(--accent); }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; } }
+
+  .app{ display:flex; min-height:100vh; }
+
+  /* ---- Nav rail ---- */
+  .rail{
+    width:220px; flex:none; background:var(--surface-2); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; padding:22px 14px; gap:4px;
+  }
+  .brand{ font-family:'Fraunces', serif; font-weight:600; font-size:19px; padding:2px 10px 4px; }
+  .brand small{ display:block; font-family:'Work Sans',sans-serif; font-weight:500; font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); margin-top:3px; }
+  .rail-gap{ height:14px; }
+  .navbtn{
+    display:flex; align-items:center; gap:10px; text-align:left; background:none; border:none;
+    padding:10px 10px; border-radius:10px; color:var(--ink-soft); font-size:14.5px; font-weight:500;
+    cursor:pointer; width:100%;
+  }
+  .navbtn .ico{ font-size:16px; width:20px; text-align:center; }
+  .navbtn:hover{ background:var(--surface); color:var(--ink); }
+  .navbtn.active{ background:var(--accent-soft); color:var(--accent-ink); }
+  .rail-rate{
+    margin-top:auto; padding:14px 12px; border-radius:12px; background:var(--surface);
+    border:1px solid var(--border);
+  }
+  .rail-rate .lbl{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); }
+  .rail-rate .val{ font-size:22px; font-weight:700; color:var(--accent); margin-top:2px; }
+  .rail-rate .val sub{ font-size:12px; font-weight:400; color:var(--ink-faint); }
+
+  .main{ flex:1; min-width:0; padding:32px 36px 80px; max-width:920px; }
+  .pagehead{ margin-bottom:22px; }
+  .pagehead h1{ font-size:26px; font-weight:600; }
+  .pagehead p{ margin:6px 0 0; color:var(--ink-soft); font-size:14px; max-width:60ch; }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px 22px; box-shadow:var(--shadow); margin-bottom:18px;
+  }
+  .card h2{ font-size:16px; font-weight:600; margin-bottom:4px; }
+  .card .sub{ font-size:12.5px; color:var(--ink-faint); margin-bottom:14px; }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .field{ display:flex; flex-direction:column; gap:5px; }
+  .field label{ font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .field .hint{ font-size:11.5px; color:var(--ink-faint); }
+  input[type=number], input[type=text]{
+    font-family:'Space Mono', monospace; font-size:14px; padding:8px 10px;
+    border:1px solid var(--border); border-radius:8px; background:var(--surface);
+    color:var(--ink); width:100%;
+  }
+  input[type=text]{ font-family:'Work Sans',sans-serif; }
+  input:focus{ border-color:var(--accent); }
+  select{
+    font-family:'Work Sans',sans-serif; font-size:13.5px; padding:8px 10px; border-radius:8px;
+    border:1px solid var(--border); background:var(--surface); color:var(--ink);
+  }
+
+  .rowlist{ display:flex; flex-direction:column; gap:10px; }
+  .rowitem{
+    display:grid; grid-template-columns:1.6fr .9fr auto; gap:10px; align-items:end;
+    padding:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+  }
+  .rowitem.m3{ grid-template-columns:1.3fr .7fr .7fr .7fr auto; }
+  .rowitem.c4{ grid-template-columns:1.4fr .6fr .6fr .55fr auto; }
+  .iconbtn{
+    background:none; border:1px solid var(--border); border-radius:8px; width:34px; height:34px;
+    cursor:pointer; color:var(--ink-faint); font-size:15px; align-self:end;
+  }
+  .iconbtn:hover{ color:var(--red); border-color:var(--red); }
+  .addbtn{
+    display:inline-flex; align-items:center; gap:6px; background:none; border:1.5px dashed var(--border);
+    border-radius:10px; padding:10px 14px; color:var(--ink-soft); font-size:13.5px; font-weight:600;
+    cursor:pointer; margin-top:10px;
+  }
+  .addbtn:hover{ border-color:var(--accent); color:var(--accent-ink); background:var(--accent-soft); }
+
+  .btn{
+    background:var(--accent); color:#fff; border:none; border-radius:9px; padding:9px 16px;
+    font-size:13.5px; font-weight:600; cursor:pointer;
+  }
+  .btn.ghost{ background:none; border:1px solid var(--border); color:var(--ink); }
+  .btn:hover{ filter:brightness(1.08); }
+
+  /* rate readout bar */
+  .ratebar{
+    display:flex; align-items:stretch; gap:0; margin:16px 0 6px; border-radius:10px; overflow:hidden;
+    border:1px solid var(--border); height:34px;
+  }
+  .ratebar .seg{ display:flex; align-items:center; justify-content:center; font-size:11px; font-family:'Space Mono',monospace; color:#fff; white-space:nowrap; overflow:hidden; }
+  .ratebar-legend{ display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--ink-soft); margin-bottom:8px; }
+  .ratebar-legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .dot{ width:9px; height:9px; border-radius:3px; display:inline-block; }
+
+  /* catalogue */
+  .actecard{
+    border:1px solid var(--border); border-radius:12px; padding:14px 16px; background:var(--surface-2);
+    margin-bottom:12px;
+  }
+  .acte-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .acte-name-wrap{ flex:1; min-width:0; }
+  .acte-name{ font-weight:600; font-size:15px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+  .acte-price{ font-family:'Space Mono',monospace; font-weight:700; font-size:19px; color:var(--accent); text-align:right; }
+  .acte-price .u{ font-size:11px; font-weight:400; color:var(--ink-faint); display:block; }
+  .acte-inputs{ display:grid; grid-template-columns:repeat(4,1fr) auto; gap:10px; margin-top:10px; align-items:end; }
+  .machine-row1{ display:grid; grid-template-columns:1.4fr .8fr .8fr; gap:10px; }
+  .machine-row2{ display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:10px; margin-top:8px; align-items:end; }
+  .acte-breakdown{ display:flex; gap:14px; margin-top:10px; font-size:12px; color:var(--ink-soft); flex-wrap:wrap; }
+  .matiere-toggle{
+    display:flex; align-items:baseline; justify-content:space-between; gap:6px; width:100%;
+    font-family:'Space Mono',monospace; font-size:14px; padding:8px 10px; background:var(--surface);
+    border:1px solid var(--border); border-radius:8px; color:var(--ink); cursor:pointer; text-align:left;
+  }
+  .matiere-toggle span{ font-family:'Work Sans',sans-serif; font-size:11px; color:var(--ink-faint); white-space:nowrap; }
+  .matiere-toggle:hover{ border-color:var(--accent); }
+  .matiere-toggle.warn{ border-color:var(--red); color:var(--red); }
+  .matiere-toggle.warn span{ color:var(--red); }
+  .matiere-detail{
+    margin-top:10px; padding:12px; border-radius:10px; background:var(--surface); border:1px dashed var(--border);
+  }
+  .comprow{ display:grid; grid-template-columns:1.6fr .7fr .7fr auto; gap:8px; align-items:center; margin-bottom:8px; }
+  .comprow select{ font-size:13px; padding:7px 8px; }
+  .comprow input{ font-size:13px; padding:7px 8px; }
+  .comprow select.select-missing{ border-color:var(--red); }
+  .comprow-warn{ font-size:11.5px; color:var(--red); margin:-4px 0 8px; }
+  @media (max-width: 880px){ .comprow{ grid-template-columns:1fr; } }
+  .pill{ padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:600; }
+  .pill.pos{ background:var(--teal-soft); color:var(--teal); }
+  .pill.neg{ background:var(--red-soft); color:var(--red); }
+  .pill.warn{ background:var(--amber-soft); color:var(--amber); }
+
+  .kpi-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .kpi{ border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--surface-2); }
+  .kpi .l{ font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); margin-bottom:6px; }
+  .kpi .v{ font-family:'Space Mono',monospace; font-size:21px; font-weight:700; }
+  .kpi .d{ font-size:12px; color:var(--ink-soft); margin-top:4px; }
+
+  .gauge-wrap{ margin-top:14px; }
+  .gauge{ position:relative; height:14px; border-radius:99px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden; }
+  .gauge-fill{ height:100%; border-radius:99px; background:linear-gradient(90deg, var(--red), var(--amber) 55%, var(--teal) 100%); }
+  .gauge-marker{ position:absolute; top:-4px; width:2px; height:22px; background:var(--ink); }
+  .gauge-labels{ display:flex; justify-content:space-between; font-size:11px; color:var(--ink-faint); margin-top:5px; font-family:'Space Mono',monospace; }
+
+  .market-table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  .market-table th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); padding:6px 10px; border-bottom:1px solid var(--border); }
+  .market-table td{ padding:9px 10px; border-bottom:1px solid var(--border); }
+  .market-table td.num{ text-align:right; }
+  .market-table tr:last-child td{ border-bottom:none; }
+  .src{ font-size:11.5px; color:var(--ink-faint); margin-top:10px; line-height:1.6; }
+  .src a{ color:var(--ink-faint); text-decoration:underline; }
+
+  .callout{ background:var(--teal-soft); border:1px solid var(--teal); border-radius:10px; padding:12px 14px; font-size:13px; color:var(--ink); margin-top:14px; }
+  .callout.amber{ background:var(--amber-soft); border-color:var(--amber); }
+  .callout b{ color:var(--teal); }
+  .callout.amber b{ color:var(--amber); }
+
+  .devis-result{
+    display:flex; align-items:baseline; gap:10px; padding:18px; border-radius:12px;
+    background:var(--accent-soft); margin-top:6px;
+  }
+  .devis-result .price{ font-family:'Space Mono',monospace; font-size:34px; font-weight:700; color:var(--accent-ink); }
+
+  .savebadge{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-faint); }
+  .savebadge .sdot{ width:7px; height:7px; border-radius:50%; background:var(--teal); }
+  .topbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+
+  footer.foot{ margin-top:30px; font-size:12px; color:var(--ink-faint); border-top:1px solid var(--border); padding-top:16px; }
+
+  .mobiletabs{ display:none; }
+  @media (max-width: 880px){
+    .app{ flex-direction:column; }
+    .rail{ width:100%; flex-direction:row; overflow-x:auto; padding:10px 12px; align-items:center; border-right:none; border-bottom:1px solid var(--border); }
+    .brand{ display:none; }
+    .rail-rate{ margin-top:0; margin-left:8px; flex:none; }
+    .navbtn{ white-space:nowrap; width:auto; }
+    .main{ padding:20px 16px 60px; }
+    .grid2, .kpi-grid{ grid-template-columns:1fr; }
+    .acte-inputs{ grid-template-columns:1fr 1fr; }
+    .acte-actions{ grid-column:1 / -1; justify-content:flex-end; }
+    .rowitem, .rowitem.m3, .rowitem.c4{ grid-template-columns:1fr; }
+    .machine-row1{ grid-template-columns:1fr; }
+    .machine-row2{ grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <nav class="rail" id="rail">
+    <div class="brand">Le Juste Prix<small>Outil de tarification</small></div>
+    <div class="rail-gap"></div>
+    <button class="navbtn" data-tab="reglages"><span class="ico">⚙︎</span> Réglages</button>
+    <button class="navbtn" data-tab="catalogue"><span class="ico">◧</span> Catalogue</button>
+    <button class="navbtn" data-tab="devis"><span class="ico">✎</span> Devis rapide</button>
+    <button class="navbtn" data-tab="pilotage"><span class="ico">◔</span> Tableau de bord</button>
+    <button class="navbtn" data-tab="marche"><span class="ico">↗</span> Repères marché</button>
+    <div class="rail-rate">
+      <div class="lbl">Tarif horaire</div>
+      <div class="val num" id="railRate">—</div>
+    </div>
+  </nav>
+
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* ============================= STATE ============================= */
+const uid = () => Math.random().toString(36).slice(2,10);
+
+const DEFAULT_STATE = {
+  equipe: { masseSalariale: 7200, heuresProductives: 270 },
+  fraisFixes: [
+    { id: uid(), label: "Loyer de l'atelier", montant: 1200 },
+    { id: uid(), label: "Énergie", montant: 350 },
+    { id: uid(), label: "Assurances", montant: 150 },
+    { id: uid(), label: "Logiciels & abonnements CFAO", montant: 300 },
+    { id: uid(), label: "Entretien machines", montant: 200 },
+    { id: uid(), label: "Comptable / administratif", montant: 250 },
+  ],
+  machines: [
+    { id: uid(), nom: "Usineuse CFAO", prixAchat: 45000, dureeAns: 7,
+      mensualite: 650, gainMensuel: null },
+  ],
+  variable: { tauxCoutVariablePct: 30 },
+  marge: { mode: "pct", valeur: 20, matierePct: 0 },
+  matieres: (()=>{
+    const mDisque = uid(), mAlliage = uid(), mCeramique = uid(), mEmax = uid(), mResine = uid(), mPilier = uid();
+    return [
+      { id: mDisque, nom: "Disque zircone 98 mm", prixAchat: 190, rendement: 5, unite: "pièce" },
+      { id: mAlliage, nom: "Alliage cobalt-chrome (lingot 100 g)", prixAchat: 80, rendement: 100, unite: "g" },
+      { id: mCeramique, nom: "Céramique cosmétique (pot 50 g)", prixAchat: 110, rendement: 50, unite: "g" },
+      { id: mEmax, nom: "Bloc E.max", prixAchat: 26, rendement: 1, unite: "pièce" },
+      { id: mResine, nom: "Résine prothèse (kit)", prixAchat: 300, rendement: 10, unite: "pièce" },
+      { id: mPilier, nom: "Pilier / vis implant (boîte de 10)", prixAchat: 320, rendement: 10, unite: "pièce" },
+    ];
+  })(),
+  catalogue: [],
+  devisHistory: [],
+  tarifHistory: [],
+  notifications: { email: "" },
+};
+(function seedCatalogue(){
+  const m = DEFAULT_STATE.matieres;
+  const byName = (n) => m.find(x=>x.nom===n).id;
+  DEFAULT_STATE.catalogue = [
+    { id: uid(), nom: "Couronne céramo-métallique", tempsH: 1.5, margeSuppPct: 0, matiereAutre: 0,
+      composants: [
+        { id: uid(), matiereId: byName("Alliage cobalt-chrome (lingot 100 g)"), quantite: 3 },
+        { id: uid(), matiereId: byName("Céramique cosmétique (pot 50 g)"), quantite: 10 },
+      ] },
+    { id: uid(), nom: "Couronne zircone monolithique", tempsH: 1.6, margeSuppPct: 0, matiereAutre: 0,
+      composants: [ { id: uid(), matiereId: byName("Disque zircone 98 mm"), quantite: 1 } ] },
+    { id: uid(), nom: "Couronne céramique stratifiée (E.max)", tempsH: 2, margeSuppPct: 5, matiereAutre: 0,
+      composants: [
+        { id: uid(), matiereId: byName("Bloc E.max"), quantite: 1 },
+        { id: uid(), matiereId: byName("Céramique cosmétique (pot 50 g)"), quantite: 6 },
+      ] },
+    { id: uid(), nom: "Bridge zircone, 3 éléments", tempsH: 3.5, margeSuppPct: 0, matiereAutre: 0,
+      composants: [ { id: uid(), matiereId: byName("Disque zircone 98 mm"), quantite: 2.4 } ] },
+    { id: uid(), nom: "Prothèse amovible résine partielle", tempsH: 2, margeSuppPct: 0, matiereAutre: 0,
+      composants: [ { id: uid(), matiereId: byName("Résine prothèse (kit)"), quantite: 1 } ] },
+    { id: uid(), nom: "Châssis stellite", tempsH: 4, margeSuppPct: 0, matiereAutre: 0,
+      composants: [
+        { id: uid(), matiereId: byName("Alliage cobalt-chrome (lingot 100 g)"), quantite: 75 },
+        { id: uid(), matiereId: byName("Résine prothèse (kit)"), quantite: 0.4 },
+      ] },
+    { id: uid(), nom: "Armature sur implant", tempsH: 2.5, margeSuppPct: 15, matiereAutre: 0,
+      composants: [
+        { id: uid(), matiereId: byName("Pilier / vis implant (boîte de 10)"), quantite: 1 },
+        { id: uid(), matiereId: byName("Alliage cobalt-chrome (lingot 100 g)"), quantite: 35 },
+      ] },
+  ];
+})();
+
+let state = migrateState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+let activeTab = "reglages";
+let dbRef = null, downloadsRef = null;
+let saveTimer = null, saveState_ = "idle";
+let siteBackups = []; // les 3 dernières sauvegardes hebdomadaires côté serveur (uniquement quand dbRef existe)
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function setPath(obj, path, value){
+  const parts = path.split(".");
+  let cur = obj;
+  for(let i=0;i<parts.length-1;i++) cur = cur[parts[i]];
+  cur[parts[parts.length-1]] = value;
+}
+function getPath(obj, path){
+  return path.split(".").reduce((a,k)=>a==null?a:a[k], obj);
+}
+
+/* ============================= CALC ============================= */
+function amortMensuelTotal(s){
+  return s.machines.reduce((sum,m)=> sum + (m.prixAchat>0 && m.dureeAns>0 ? m.prixAchat/(m.dureeAns*12) : 0), 0);
+}
+function fraisFixesHorsAmort(s){
+  return s.fraisFixes.reduce((sum,f)=> sum + (Number(f.montant)||0), 0);
+}
+function fraisFixesTotal(s){ return fraisFixesHorsAmort(s) + amortMensuelTotal(s); }
+function coutHoraire(s){
+  const h = Number(s.equipe.heuresProductives) || 1;
+  return ((Number(s.equipe.masseSalariale)||0) + fraisFixesTotal(s)) / h;
+}
+function tarifHoraire(s){
+  const c = coutHoraire(s);
+  return s.marge.mode === "pct" ? c * (1 + (Number(s.marge.valeur)||0)/100) : c + (Number(s.marge.valeur)||0);
+}
+function coutUnitaireMatiere(mat){
+  if(!mat) return 0;
+  const rend = Number(mat.rendement)||0;
+  return rend>0 ? (Number(mat.prixAchat)||0)/rend : 0;
+}
+function matiereTotal(s, item){
+  const composants = Array.isArray(item.composants) ? item.composants : [];
+  const total = composants.reduce((sum,c)=>{
+    const mat = s.matieres.find(m=>m.id===c.matiereId);
+    return sum + (Number(c.quantite)||0) * coutUnitaireMatiere(mat);
+  }, 0);
+  return total + (Number(item.matiereAutre)||0);
+}
+function acteCompute(s, item){
+  const ch = coutHoraire(s), th = tarifHoraire(s);
+  const t = Number(item.tempsH)||0, mat = matiereTotal(s, item), supp = Number(item.margeSuppPct)||0;
+  const margeMatierePct = Number(s.marge.matierePct)||0;
+  const coutRevient = mat + t*ch;
+  const prixVente = mat*(1+margeMatierePct/100) + t*th*(1+supp/100);
+  const margeEuro = prixVente - coutRevient;
+  const margePct = prixVente>0 ? (margeEuro/prixVente)*100 : 0;
+  return { coutRevient, prixVente, margeEuro, margePct, matiere: mat };
+}
+/** Backfills fields on state loaded from an older save so nothing crashes or silently drops to 0. */
+function migrateState(s){
+  if(!Array.isArray(s.matieres)) s.matieres = clone(DEFAULT_STATE.matieres);
+  if(!Array.isArray(s.catalogue)) s.catalogue = [];
+  s.catalogue.forEach(it=>{
+    if(!Array.isArray(it.composants)) it.composants = [];
+    if(it.matiereAutre == null){
+      it.matiereAutre = (typeof it.matiere === "number" && it.composants.length===0) ? it.matiere : 0;
+    }
+  });
+  if(!Array.isArray(s.devisHistory)) s.devisHistory = [];
+  if(!Array.isArray(s.tarifHistory)) s.tarifHistory = [];
+  if(!s.marge) s.marge = clone(DEFAULT_STATE.marge);
+  if(s.marge.matierePct == null) s.marge.matierePct = 0;
+  if(!s.notifications) s.notifications = clone(DEFAULT_STATE.notifications);
+  if(s.notifications.email == null) s.notifications.email = "";
+  return s;
+}
+/** YYYY-MM key for the current month, used to keep one tarif-horaire snapshot per month. */
+function monthKey(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+/** Records one tarif-horaire snapshot for the current month if none exists yet. Returns true if it added one. */
+function maybeSnapshotTarif(s){
+  const key = monthKey();
+  if(s.tarifHistory.some(h=>h.month===key)) return false;
+  s.tarifHistory.push({ month: key, tarif: tarifHoraire(s), cout: coutHoraire(s) });
+  s.tarifHistory.sort((a,b)=> a.month<b.month?-1:(a.month>b.month?1:0));
+  return true;
+}
+/** Manually (re-)writes this month's snapshot with the current values — for when settings changed mid-month. */
+function forceSnapshotTarif(){
+  const key = monthKey();
+  const entry = { month: key, tarif: tarifHoraire(state), cout: coutHoraire(state) };
+  const idx = state.tarifHistory.findIndex(h=>h.month===key);
+  if(idx>=0) state.tarifHistory[idx] = entry; else state.tarifHistory.push(entry);
+  state.tarifHistory.sort((a,b)=> a.month<b.month?-1:(a.month>b.month?1:0));
+  scheduleSave(); render();
+}
+function seuilRentabilite(s){
+  const fixesGlobal = (Number(s.equipe.masseSalariale)||0) + fraisFixesTotal(s);
+  const tauxMargeVar = 1 - (Number(s.variable.tauxCoutVariablePct)||0)/100;
+  return { fixesGlobal, tauxMargeVar, seuil: tauxMargeVar>0 ? fixesGlobal/tauxMargeVar : 0 };
+}
+function catalogueMoyenneTauxVariable(s){
+  if(!s.catalogue.length) return null;
+  let list = s.catalogue.map(it=>{
+    const r = acteCompute(s, it);
+    return r.prixVente>0 ? (r.matiere/r.prixVente)*100 : null;
+  }).filter(v=>v!=null);
+  if(!list.length) return null;
+  return list.reduce((a,b)=>a+b,0)/list.length;
+}
+function eur(n){ return (Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}); }
+function eur2(n){ return (Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:2}); }
+function num(n,d=0){ return (Number(n)||0).toLocaleString('fr-FR',{maximumFractionDigits:d, minimumFractionDigits:d}); }
+
+/* ============================= PERSISTENCE ============================= */
+async function initCapabilities(){
+  try{
+    if(window.claude && window.claude.use){
+      dbRef = await window.claude.use("db");
+      downloadsRef = await window.claude.use("downloads");
+    }
+  }catch(e){ dbRef = null; downloadsRef = null; }
+
+  let loaded = false;
+  if(dbRef){
+    try{
+      const snap = await dbRef.doc("lab/config").get();
+      if(snap.exists && snap.data()){
+        state = migrateState(Object.assign(clone(DEFAULT_STATE), snap.data()));
+        loaded = true;
+      }
+      dbRef.doc("lab/config").onSnapshot((snap)=>{
+        if(snap.exists && snap.data() && !snap.metadata.hasPendingWrites){
+          state = migrateState(Object.assign(clone(DEFAULT_STATE), snap.data()));
+          render();
+        }
+      }, ()=>{});
+    }catch(e){}
+  }
+  if(!loaded){
+    try{
+      const raw = localStorage.getItem("juste-prix-state");
+      if(raw) state = migrateState(Object.assign(clone(DEFAULT_STATE), JSON.parse(raw)));
+    }catch(e){}
+  }
+  if(maybeSnapshotTarif(state)) scheduleSave();
+  maybeAutoBackup();
+  syncSiteBackups();
+  render();
+}
+
+function scheduleSave(){
+  saveState_ = "saving";
+  updateSaveBadge();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{
+      if(dbRef){ await dbRef.doc("lab/config").set(state); }
+    }catch(e){}
+    try{ localStorage.setItem("juste-prix-state", JSON.stringify(state)); }catch(e){}
+    saveState_ = "saved";
+    updateSaveBadge();
+  }, 500);
+}
+function updateSaveBadge(){
+  const el = document.getElementById("saveBadge");
+  if(!el) return;
+  el.innerHTML = saveState_==="saving"
+    ? '<span class="sdot" style="background:var(--amber)"></span> Enregistrement…'
+    : '<span class="sdot"></span> Paramètres enregistrés';
+}
+
+/* ============================= SAUVEGARDE MANUELLE (export / import .json) ============================= */
+/** Triggers a file download: uses the Claude artifact's download capability when available (downloadsRef),
+ *  otherwise falls back to a plain Blob + <a download> — which is what makes this work when the file is
+ *  opened directly from disk (double-clic), outside the Claude runtime. */
+function downloadFile(filename, data, mime){
+  if(downloadsRef){
+    downloadsRef.save({ filename, data }).catch(()=>{});
+    return;
+  }
+  try{
+    const blob = new Blob([data], { type: mime || "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  }catch(e){}
+}
+function getLastBackupAt(){ try{ return localStorage.getItem("juste-prix-last-backup"); }catch(e){ return null; } }
+function setLastBackupAt(iso){ try{ localStorage.setItem("juste-prix-last-backup", iso); }catch(e){} }
+/** Human-readable status of the last manual backup, with a "warn" flag past 14 days (or never). */
+function backupStatusInfo(){
+  const raw = getLastBackupAt();
+  const d = raw ? new Date(raw) : null;
+  if(!d || isNaN(d.getTime())){
+    return { text: "Vous n'avez encore jamais téléchargé de sauvegarde manuelle.", warn: true };
+  }
+  const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+  const heure = d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  const dateStr = d.toLocaleDateString('fr-FR') + ' à ' + heure;
+  if(days <= 0) return { text: "Dernière sauvegarde : aujourd'hui à " + heure + ".", warn: false };
+  if(days === 1) return { text: "Dernière sauvegarde : hier (" + dateStr + ").", warn: false };
+  return { text: "Dernière sauvegarde : il y a " + days + " jours (" + dateStr + ").", warn: days > 14 };
+}
+function backupExportNow(){
+  const payload = JSON.stringify(state, null, 2);
+  const d = new Date();
+  const filename = "juste-prix-sauvegarde-" + d.toISOString().slice(0,10) + ".json";
+  downloadFile(filename, payload, "application/json;charset=utf-8");
+  setLastBackupAt(d.toISOString());
+  render();
+  return filename;
+}
+/** Déclenche le téléchargement d'une sauvegarde ET ouvre un brouillon d'e-mail pré-rempli dans la
+ *  messagerie habituelle de l'utilisateur (via un lien mailto:), à l'adresse renseignée dans les
+ *  Réglages. Aucun envoi n'est automatique : elle doit encore glisser le fichier qui vient d'être
+ *  téléchargé en pièce jointe, puis cliquer Envoyer — volontairement, pour ne dépendre d'aucun
+ *  service tiers ni mot de passe stocké dans l'appli. */
+function backupEmailDraft(){
+  const email = (state.notifications && state.notifications.email || "").trim();
+  if(!email){
+    alert("Indiquez d'abord une adresse e-mail ci-dessus, pour que le brouillon soit pré-rempli.");
+    return;
+  }
+  const filename = backupExportNow();
+  const d = new Date();
+  const subject = "Sauvegarde Le Juste Prix — " + d.toLocaleDateString('fr-FR');
+  const body = "Bonjour,\n\n"
+    + "Voici la sauvegarde de l'application Le Juste Prix du " + d.toLocaleDateString('fr-FR') + ".\n\n"
+    + "Le fichier " + filename + " vient d'être téléchargé sur cet ordinateur : pensez à l'ajouter en pièce jointe avant d'envoyer ce message.\n\n"
+    + "Message généré automatiquement par l'application.";
+  const mailto = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  window.location.href = mailto;
+}
+/* --- Sauvegarde automatique hebdomadaire --- */
+const AUTO_BACKUP_DAYS = 7;
+function getAutoBackupEnabled(){
+  try{ return localStorage.getItem("juste-prix-auto-backup") !== "off"; }catch(e){ return true; } // activée par défaut
+}
+function setAutoBackupEnabled(on){ try{ localStorage.setItem("juste-prix-auto-backup", on ? "on" : "off"); }catch(e){} }
+/** Called once au chargement de l'appli : si l'option est activée et qu'au moins 7 jours se sont
+ *  écoulés depuis la dernière sauvegarde (ou qu'il n'y en a jamais eu), déclenche un téléchargement
+ *  silencieux, sans aucune confirmation — pour que « ça marche tout seul » tant que l'appli est ouverte
+ *  de temps en temps. Ne fait rien de plus si l'appli reste ouverte en continu (vérifié une seule fois
+ *  au chargement, pas en boucle). */
+function maybeAutoBackup(){
+  if(!getAutoBackupEnabled()) return false;
+  const raw = getLastBackupAt();
+  const d = raw ? new Date(raw) : null;
+  const due = !d || isNaN(d.getTime()) || (Date.now() - d.getTime()) >= AUTO_BACKUP_DAYS*86400000;
+  if(due){ backupExportNow(); return true; }
+  return false;
+}
+/* --- Sauvegardes "site" : les 3 dernières versions hebdomadaires gardées côté serveur ---
+ * Ne s'applique que lorsque l'appli tourne comme artefact Claude (dbRef existe) : c'est la seule
+ * situation où il y a un vrai "ailleurs" indépendant de cet ordinateur pour ranger une copie.
+ * Décorrélé du doc "lab/config" (qui reflète l'état courant en direct) : ici on garde un historique
+ * figé, dans un doc séparé "lab/backups-site", qu'une panne ou un vol de l'ordinateur ne peut pas toucher. */
+const DB_BACKUP_DOC = "lab/backups-site";
+async function syncSiteBackups(){
+  if(!dbRef) return;
+  try{
+    const snap = await dbRef.doc(DB_BACKUP_DOC).get();
+    const data = (snap.exists && snap.data()) ? snap.data() : null;
+    let list = (data && Array.isArray(data.snapshots)) ? data.snapshots : [];
+    const last = list[list.length - 1];
+    const due = !last || !last.at || (Date.now() - new Date(last.at).getTime()) >= AUTO_BACKUP_DAYS*86400000;
+    if(due){
+      list = list.concat([{ at: new Date().toISOString(), state: clone(state) }]).slice(-3);
+      await dbRef.doc(DB_BACKUP_DOC).set({ snapshots: list });
+    }
+    siteBackups = list;
+    render();
+  }catch(e){}
+}
+function restoreSiteBackup(at){
+  const snap = siteBackups.find(b => b.at === at);
+  if(!snap) return;
+  const dateStr = new Date(at).toLocaleDateString('fr-FR') + ' à ' + new Date(at).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  if(!confirm("Restaurer la sauvegarde du site du " + dateStr + " ? Cela remplacera TOUTES les données actuelles (réglages, catalogue, matières, historiques).")) return;
+  state = migrateState(Object.assign(clone(DEFAULT_STATE), clone(snap.state)));
+  scheduleSave(); render();
+  alert("Sauvegarde restaurée.");
+}
+function backupImportFromText(text){
+  let parsed;
+  try{ parsed = JSON.parse(text); }catch(e){
+    alert("Ce fichier n'est pas lisible : ce n'est pas un fichier de sauvegarde valide (JSON).");
+    return;
+  }
+  if(!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.catalogue) && !Array.isArray(parsed.matieres))){
+    alert("Ce fichier ne ressemble pas à une sauvegarde de Le Juste Prix.");
+    return;
+  }
+  const avertSync = dbRef ? " Si cette application est partagée avec d'autres personnes, elles verront aussi ces données restaurées." : "";
+  if(!confirm("Restaurer cette sauvegarde remplacera TOUTES les données actuelles (réglages, catalogue, matières, historiques) par celles du fichier." + avertSync + " Continuer ?")) return;
+  state = migrateState(Object.assign(clone(DEFAULT_STATE), parsed));
+  scheduleSave(); render();
+  alert("Sauvegarde restaurée.");
+}
+
+/* ============================= RENDER SHELL ============================= */
+function switchTab(tab){ activeTab = tab; render(); }
+
+function render(){
+  document.querySelectorAll(".navbtn").forEach(b=>{
+    b.classList.toggle("active", b.dataset.tab === activeTab);
+  });
+  const th = tarifHoraire(state);
+  document.getElementById("railRate").innerHTML = num(th,1) + ' <sub>€/h</sub>';
+
+  const main = document.getElementById("main");
+  if(activeTab==="reglages") main.innerHTML = renderReglages();
+  else if(activeTab==="catalogue") main.innerHTML = renderCatalogue();
+  else if(activeTab==="devis") main.innerHTML = renderDevis();
+  else if(activeTab==="pilotage") main.innerHTML = renderPilotage();
+  else if(activeTab==="marche") main.innerHTML = renderMarche();
+
+  attachHandlers();
+  updateSaveBadge();
+}
+
+/* ============================= TAB: RÉGLAGES ============================= */
+function renderReglages(){
+  const bi = backupStatusInfo();
+  const autoOn = getAutoBackupEnabled();
+  const ch = coutHoraire(state), th = tarifHoraire(state);
+  const moPart = ch - (fraisFixesTotal(state) / (Number(state.equipe.heuresProductives)||1));
+  const structPart = fraisFixesTotal(state) / (Number(state.equipe.heuresProductives)||1);
+  const margePart = th - ch;
+  const total = th || 1;
+  const pctMo = Math.max(0, moPart/total*100), pctStruct = Math.max(0, structPart/total*100), pctMarge = Math.max(0, margePart/total*100);
+
+  return `
+    <div class="topbar">
+      <div class="pagehead">
+        <h1>Réglages du laboratoire</h1>
+        <p>Ces chiffres déterminent votre coût horaire réel puis votre tarif de vente — la méthode du chapitre « Le juste prix » du livre. Remplissez-les une fois, ajustez-les quand ils changent : tout est recalculé instantanément.</p>
+      </div>
+      <span class="savebadge" id="saveBadge"></span>
+    </div>
+
+    <div class="card">
+      <h2>Sauvegarde de vos données</h2>
+      <div class="sub">Vos réglages, votre catalogue et vos historiques s'enregistrent automatiquement sur cet ordinateur, dans ce navigateur. Pour ne jamais rien perdre — changement d'ordinateur, nettoyage du navigateur, panne — gardez en plus, de temps en temps, une copie téléchargée (un simple fichier .json) dans un dossier qui se synchronise dans le cloud (OneDrive, Google Drive, iCloud Drive…).</div>
+      <div class="callout${bi.warn ? ' amber' : ''}" style="margin:10px 0 14px;">${bi.warn ? '<b>Pensez-y</b> — ' : ''}${bi.text}</div>
+      <div class="field" style="max-width:420px; margin-bottom:14px;">
+        <label for="f-email">Adresse e-mail pour recevoir vos sauvegardes</label>
+        <input type="email" id="f-email" placeholder="exemple@mail.fr" value="${escapeHtml(state.notifications.email||"")}" data-path="notifications.email">
+        <span class="hint">Sert uniquement à pré-remplir le brouillon du bouton « Envoyer par e-mail » ci-dessous — rien n'est envoyé tout seul, et cette adresse reste sur cet ordinateur.</span>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" id="backupExportBtn">⬇ Sauvegarder une copie (.json)</button>
+        <button class="btn ghost" id="backupEmailBtn">✉ Envoyer par e-mail</button>
+        <button class="btn ghost" id="backupImportBtn">⬆ Restaurer une sauvegarde (.json)</button>
+        <input type="file" id="backupImportFile" accept=".json,application/json" style="display:none">
+      </div>
+      <label style="display:flex; align-items:flex-start; gap:8px; margin-top:14px; font-size:13px; color:var(--ink-soft); cursor:pointer;">
+        <input type="checkbox" id="autoBackupToggle" ${autoOn ? "checked" : ""} style="margin-top:3px;">
+        <span>Sauvegarde automatique chaque semaine — à chaque ouverture de l'appli, si 7 jours ou plus sont passés depuis la dernière sauvegarde, un fichier est téléchargé tout seul, sans rien demander. Les fichiers s'accumulent dans votre dossier de téléchargements habituel (un par semaine) ; vous pouvez en supprimer les plus anciens de temps en temps.</span>
+      </label>
+      ${dbRef ? `
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div class="sub" style="margin-bottom:8px;"><b>Sauvegardes du site (3 dernières)</b> — en plus de votre ordinateur, cette application garde automatiquement une copie des 3 dernières semaines directement sur le serveur, indépendamment de cette machine. En cas de panne ou de vol de l'ordinateur, vous pourrez toujours les récupérer en rouvrant ce lien depuis n'importe quel autre appareil.</div>
+        ${siteBackups.length === 0
+          ? `<div class="sub" style="margin-bottom:0;">Aucune sauvegarde serveur pour le moment — la première sera créée automatiquement d'ici quelques instants.</div>`
+          : siteBackups.slice().reverse().map((b,i)=>{
+              const d = new Date(b.at);
+              return `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0;${i>0?' border-top:1px solid var(--border);':''}">
+                <span class="sub" style="margin:0;">${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span>
+                <button class="btn ghost" data-restore-site="${b.at}" style="padding:6px 12px; font-size:12px;">Restaurer celle-ci</button>
+              </div>`;
+            }).join("")}
+      </div>
+      ` : `
+      <div class="sub" style="margin-top:14px; margin-bottom:0;">Pas de sauvegarde côté serveur dans ce mode (fichier ouvert directement, sans compte) : les sauvegardes restent sur cet ordinateur. Pour une protection indépendante de la machine, gardez vos fichiers .json téléchargés dans un dossier cloud (OneDrive, Google Drive, iCloud Drive…), ou demandez à ce que l'application soit ouverte via son lien Claude plutôt qu'en fichier local.</div>
+      `}
+    </div>
+
+    <div class="card">
+      <h2>Équipe &amp; temps de production</h2>
+      <div class="sub">La masse salariale chargée (salaires + cotisations, vous inclus si vous vous salariez) et le nombre d'heures réellement productives par mois — pas les heures payées.</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-masse">Masse salariale chargée mensuelle</label>
+          <input type="number" id="f-masse" min="0" step="50" value="${state.equipe.masseSalariale}" data-path="equipe.masseSalariale">
+          <span class="hint">Prothésistes + alternants + vous-même, cotisations comprises</span>
+        </div>
+        <div class="field">
+          <label for="f-heures">Heures productives par mois</label>
+          <input type="number" id="f-heures" min="1" step="5" value="${state.equipe.heuresProductives}" data-path="equipe.heuresProductives">
+          <span class="hint">Repère du livre : ~5-6 h/jour et par poste, sur 46 semaines/an</span>
+        </div>
+      </div>
+
+      <div class="ratebar-legend" style="margin-top:16px;">
+        <span><span class="dot" style="background:var(--ink-faint)"></span> Main-d'œuvre chargée</span>
+        <span><span class="dot" style="background:var(--ink-soft)"></span> Frais de structure</span>
+        <span><span class="dot" style="background:var(--accent)"></span> Marge</span>
+      </div>
+      <div class="ratebar">
+        <div class="seg" style="width:${pctMo}%; background:var(--ink-faint);">${pctMo>10?num(moPart,1)+' €':''}</div>
+        <div class="seg" style="width:${pctStruct}%; background:var(--ink-soft);">${pctStruct>10?num(structPart,1)+' €':''}</div>
+        <div class="seg" style="width:${pctMarge}%; background:var(--accent);">${pctMarge>8?num(margePart,1)+' €':''}</div>
+      </div>
+      <div class="sub" style="margin-bottom:0;">De quoi est fait votre tarif horaire de <b class="num">${num(th,1)} €</b> — coût de revient <b class="num">${num(ch,1)} €</b>, le reste est la marge qui revient au laboratoire.</div>
+    </div>
+
+    <div class="card">
+      <h2>Frais fixes mensuels</h2>
+      <div class="sub">Tout ce qui tombe chaque mois, que l'atelier tourne beaucoup ou peu. Ajoutez ou supprimez librement vos propres postes.</div>
+      <div class="rowlist" id="fraisFixesList">
+        ${state.fraisFixes.map(f => `
+          <div class="rowitem" data-id="${f.id}">
+            <div class="field"><label>Poste</label><input type="text" data-list="fraisFixes" data-id="${f.id}" data-field="label" value="${escapeHtml(f.label)}"></div>
+            <div class="field"><label>€ / mois</label><input type="number" min="0" step="10" data-list="fraisFixes" data-id="${f.id}" data-field="montant" value="${f.montant}"></div>
+            <button class="iconbtn" data-remove="fraisFixes" data-id="${f.id}" title="Supprimer">✕</button>
+          </div>`).join("")}
+      </div>
+      <button class="addbtn" id="addFraisFixe">+ Ajouter un poste de charge</button>
+      <div class="sub" style="margin-top:12px; margin-bottom:0;">Total hors amortissement : <b class="num">${eur(fraisFixesHorsAmort(state))}</b> / mois</div>
+    </div>
+
+    <div class="card">
+      <h2>Machines &amp; crédits</h2>
+      <div class="sub">L'amortissement (prix ÷ durée de vie) entre automatiquement dans vos frais fixes — c'est le vrai coût de la machine, qu'elle soit payée comptant ou à crédit. La mensualité de crédit et sa durée restante, elles, concernent votre trésorerie (voir le Tableau de bord) : les deux sont utiles, mais ne se confondent pas (chapitres « Bien investir » et « La trésorerie »).</div>
+      <div class="rowlist" id="machinesList">
+        ${state.machines.map(m => renderMachineRow(m)).join("")}
+      </div>
+      <button class="addbtn" id="addMachine">+ Ajouter une machine</button>
+      <div class="sub" style="margin-top:12px; margin-bottom:0;">Amortissement total : <b class="num">${eur2(amortMensuelTotal(state))}</b> / mois — inclus dans vos frais fixes ci-dessus.</div>
+    </div>
+
+    <div class="card">
+      <h2>Matières premières</h2>
+      <div class="sub">Ce que vous achetez (un disque de zircone, un lingot d'alliage, un pot de céramique…) et le nombre de pièces ou de grammes que vous en tirez. Le coût unitaire s'en déduit tout seul — c'est lui qui alimente le coût matière de chaque travail du catalogue.</div>
+      <div class="rowlist" id="matieresList">
+        ${state.matieres.map(mat => `
+          <div class="rowitem c4" data-id="${mat.id}">
+            <div class="field"><label>Matière</label><input type="text" data-list="matieres" data-id="${mat.id}" data-field="nom" value="${escapeHtml(mat.nom)}"></div>
+            <div class="field"><label>Prix d'achat (€)</label><input type="number" min="0" step="1" data-list="matieres" data-id="${mat.id}" data-field="prixAchat" value="${mat.prixAchat}"></div>
+            <div class="field"><label>Quantité obtenue</label><input type="number" min="0" step="0.1" data-list="matieres" data-id="${mat.id}" data-field="rendement" value="${mat.rendement}"></div>
+            <div class="field"><label>Coût unitaire</label><div class="num" style="padding:8px 0; font-weight:700;">${eur2(coutUnitaireMatiere(mat))}/${escapeHtml(mat.unite||'u')}</div></div>
+            <button class="iconbtn" data-remove="matieres" data-id="${mat.id}" title="Supprimer">✕</button>
+          </div>`).join("")}
+      </div>
+      <button class="addbtn" id="addMatiere">+ Ajouter une matière première</button>
+    </div>
+
+    <div class="card">
+      <h2>Marge visée</h2>
+      <div class="sub">Ce que vous ajoutez au coût de revient pour obtenir votre tarif de vente. Le livre rappelle : le prix se calcule (le plancher), la marge se choisit. Tous les prix affichés dans l'outil (catalogue, devis) sont <b>hors taxes (HT)</b> — le régime de TVA applicable à vos travaux dépend de votre situation : à vérifier avec votre comptable.</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-margemode">Mode</label>
+          <select id="f-margemode" data-path="marge.mode">
+            <option value="pct" ${state.marge.mode==='pct'?'selected':''}>Pourcentage au-dessus du coût</option>
+            <option value="eur" ${state.marge.mode==='eur'?'selected':''}>Montant fixe par heure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-margeval">${state.marge.mode==='pct' ? 'Marge (%)' : 'Marge (€/h)'}</label>
+          <input type="number" id="f-margeval" min="0" step="${state.marge.mode==='pct'?1:0.5}" value="${state.marge.valeur}" data-path="marge.valeur">
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:14px;">
+        <div class="field">
+          <label for="f-margemat">Marge sur matières (%)</label>
+          <input type="number" id="f-margemat" min="0" step="1" value="${state.marge.matierePct}" data-path="marge.matierePct">
+          <span class="hint">À 0, la matière est répercutée à son prix d'achat — la méthode du livre. Beaucoup d'artisans (bâtiment, mécanique…) majorent aussi leurs fournitures, souvent de 20 à 40 % (financement de l'achat, stockage, casse, risque de fluctuation des prix) : à vous de choisir ce qui vous semble juste.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Taux de coûts variables</h2>
+      <div class="sub">Part moyenne de la matière dans vos prix — sert au seuil de rentabilité (onglet Tableau de bord). En prothèse, souvent entre 25 et 35 %.</div>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-variable">Coûts variables moyens (%)</label>
+          <input type="number" id="f-variable" min="0" max="90" step="1" value="${state.variable.tauxCoutVariablePct}" data-path="variable.tauxCoutVariablePct">
+          <span class="hint">${catalogueMoyenneTauxVariable(state)!=null ? "Votre catalogue donne en moyenne " + num(catalogueMoyenneTauxVariable(state),1) + " % — <a href=\"#\" id=\"syncTauxVariable\" style=\"color:inherit;text-decoration:underline;\">utiliser cette valeur</a>" : ""}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout"><b>Repère</b> — avec ces valeurs, un coût de revient de <b class="num">${num(ch,1)} €/h</b> et un tarif de vente de <b class="num">${num(th,1)} €/h</b> : c'est très proche des 45 €/h que Laurent utilise dans tout le livre. Un bon signe que vos paramètres sont dans une fourchette réaliste — à affiner avec les vrais chiffres du labo.</div>
+  `;
+}
+
+function renderMachineRow(m){
+  const amort = m.prixAchat>0 && m.dureeAns>0 ? m.prixAchat/(m.dureeAns*12) : 0;
+  let retourHtml = "";
+  if(m.gainMensuel && Number(m.gainMensuel)>0){
+    const mois = m.prixAchat / Number(m.gainMensuel);
+    retourHtml = `<div class="sub" style="margin:8px 0 0;">Temps de retour estimé : <b class="num">${num(mois,1)} mois</b> ${mois <= m.dureeAns*12 ? '<span class="pill pos">dans la durée de vie</span>' : '<span class="pill warn">plus long que la durée de vie</span>'} <span style="color:var(--ink-faint);">— prix d'achat seul, hors installation / formation / entretien</span></div>`;
+  }
+  return `
+    <div class="rowitem m3" data-id="${m.id}" style="grid-template-columns:1fr;">
+      <div class="machine-row1">
+        <div class="field"><label>Machine</label><input type="text" data-list="machines" data-id="${m.id}" data-field="nom" value="${escapeHtml(m.nom)}"></div>
+        <div class="field"><label>Prix d'achat (€)</label><input type="number" min="0" step="100" data-list="machines" data-id="${m.id}" data-field="prixAchat" value="${m.prixAchat}"></div>
+        <div class="field"><label>Durée de vie (ans)</label><input type="number" min="1" step="1" data-list="machines" data-id="${m.id}" data-field="dureeAns" value="${m.dureeAns}"></div>
+      </div>
+      <div class="machine-row2">
+        <div class="field"><label>Mensualité crédit (€, optionnel)</label><input type="number" min="0" step="10" data-list="machines" data-id="${m.id}" data-field="mensualite" value="${m.mensualite||''}"></div>
+        <div class="field"><label>Crédit restant (mois, optionnel)</label><input type="number" min="0" step="1" data-list="machines" data-id="${m.id}" data-field="dureeCreditMoisRestant" value="${m.dureeCreditMoisRestant||''}"></div>
+        <div class="field"><label>Gain mensuel estimé (€, optionnel)</label><input type="number" min="0" step="10" data-list="machines" data-id="${m.id}" data-field="gainMensuel" value="${m.gainMensuel||''}"></div>
+        <div class="field"><label>Amortissement</label><div class="num" style="padding:8px 0; font-weight:700;">${eur2(amort)} / mois</div></div>
+        <button class="iconbtn" data-remove="machines" data-id="${m.id}" title="Supprimer">✕</button>
+      </div>
+      ${retourHtml}
+    </div>`;
+}
+
+/* ============================= TAB: CATALOGUE ============================= */
+function renderCatalogue(){
+  return `
+    <div class="topbar">
+      <div class="pagehead">
+        <h1>Catalogue de travaux</h1>
+        <p>Chaque type de travail, avec son temps de fabrication et sa matière — le prix conseillé se recalcule automatiquement à partir de vos réglages. Les exemples ci-dessous sont des points de départ à corriger avec vos vrais temps. Le champ « Marge suppl. (%) » sert à majorer un travail en particulier — technicité, urgence, petite série — laissez-le à 0 si non concerné.</p>
+      </div>
+      <span class="savebadge" id="saveBadge"></span>
+    </div>
+
+    <div class="rowlist" id="catalogueList">
+      ${state.catalogue.map(it => renderActeCard(it)).join("")}
+    </div>
+    <button class="addbtn" id="addActe">+ Ajouter un travail au catalogue</button>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>Exporter</h2>
+      <div class="sub">Télécharger le catalogue et ses prix calculés, par exemple pour votre comptable.</div>
+      <button class="btn ghost" id="exportCsv">↓ Export CSV</button>
+    </div>
+  `;
+}
+let expandedActes = new Set();
+function renderActeCard(it){
+  const r = acteCompute(state, it);
+  const pillClass = r.margePct >= 15 ? "pos" : (r.margePct >= 5 ? "warn" : "neg");
+  const composants = Array.isArray(it.composants) ? it.composants : [];
+  const expanded = expandedActes.has(it.id);
+  const missingCount = composants.filter(c => !state.matieres.find(m=>m.id===c.matiereId)).length;
+
+  const detailHtml = expanded ? `
+      <div class="matiere-detail">
+        ${composants.length===0 ? '<div class="sub" style="margin:0 0 8px;">Aucun composant — ajoutez une matière première ci-dessous, ou saisissez un montant en « autres consommables ».</div>' : ''}
+        ${composants.map(c=>{
+          const mat = state.matieres.find(m=>m.id===c.matiereId);
+          const lineCost = (Number(c.quantite)||0) * coutUnitaireMatiere(mat);
+          return `
+          ${!mat ? '<div class="comprow-warn">⚠ Matière introuvable (supprimée) — choisissez-en une autre, sinon ce composant compte pour 0 €.</div>' : ''}
+          <div class="comprow" data-acte="${it.id}" data-comp="${c.id}">
+            <select data-comp-field="matiereId" data-acte="${it.id}" data-comp="${c.id}" class="${!mat?'select-missing':''}">
+              <option value="">— choisir une matière —</option>
+              ${state.matieres.map(mat2=>`<option value="${mat2.id}" ${mat2.id===c.matiereId?'selected':''}>${escapeHtml(mat2.nom)}</option>`).join("")}
+            </select>
+            <input type="number" min="0" step="0.1" data-comp-field="quantite" data-acte="${it.id}" data-comp="${c.id}" value="${c.quantite}" title="Quantité (${mat?escapeHtml(mat.unite||'u'):'u'})">
+            <span class="num" style="font-size:12px; color:var(--ink-faint); white-space:nowrap;">${eur2(lineCost)}</span>
+            <button class="iconbtn" data-remove-comp data-acte="${it.id}" data-comp="${c.id}" title="Supprimer">✕</button>
+          </div>`;
+        }).join("")}
+        <button class="addbtn" style="padding:7px 12px; font-size:12.5px; margin-top:4px;" data-add-comp="${it.id}">+ Ajouter un composant</button>
+        <div class="field" style="margin-top:12px; max-width:220px;">
+          <label>Autres consommables (€)</label>
+          <input type="number" min="0" step="0.5" data-list="catalogue" data-id="${it.id}" data-field="matiereAutre" value="${it.matiereAutre||0}">
+        </div>
+      </div>` : "";
+
+  return `
+    <div class="actecard" data-id="${it.id}">
+      <div class="acte-top">
+        <div class="acte-name-wrap">
+          <input type="text" class="acte-name" title="${escapeHtml(it.nom)}" style="border:none;background:none;font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--ink);width:100%;padding:0;" data-list="catalogue" data-id="${it.id}" data-field="nom" value="${escapeHtml(it.nom)}">
+        </div>
+        <div class="acte-price">${eur2(r.prixVente)}<span class="u">prix conseillé HT</span></div>
+      </div>
+      <div class="acte-inputs">
+        <div class="field"><label>Temps (h)</label><input type="number" min="0" step="0.1" data-list="catalogue" data-id="${it.id}" data-field="tempsH" value="${it.tempsH}"></div>
+        <div class="field">
+          <label>Matière (€)</label>
+          <button type="button" class="matiere-toggle ${missingCount>0?'warn':''}" data-toggle-acte="${it.id}" title="Cliquez pour voir ou modifier la composition matière de ce travail">${eur2(r.matiere)} <span>${missingCount>0?'⚠ ':''}${expanded?'▾ masquer':'▸ voir le détail'}</span></button>
+        </div>
+        <div class="field"><label>Marge suppl. (%)</label><input type="number" min="0" step="1" data-list="catalogue" data-id="${it.id}" data-field="margeSuppPct" value="${it.margeSuppPct}"></div>
+        <div class="field"><label>Coût de revient</label><div class="num" style="padding:8px 0;">${eur2(r.coutRevient)}</div></div>
+        <div class="acte-actions" style="display:flex; gap:6px; align-self:end;">
+          <button class="iconbtn" data-duplicate="${it.id}" title="Dupliquer ce travail">⧉</button>
+          <button class="iconbtn" data-remove="catalogue" data-id="${it.id}" title="Supprimer">✕</button>
+        </div>
+      </div>
+      ${detailHtml}
+      <div class="acte-breakdown">
+        <span>Marge : <b class="num">${eur2(r.margeEuro)}</b></span>
+        <span class="pill ${pillClass}">${num(r.margePct,1)} % de marge</span>
+      </div>
+    </div>`;
+}
+
+/* ============================= TAB: DEVIS RAPIDE ============================= */
+let devisState = { tempsH: 1, matiere: 20, margeSuppPct: 0, description: "" };
+function renderDevis(){
+  const r = acteCompute(state, devisState);
+  const hist = state.devisHistory || [];
+  return `
+    <div class="pagehead">
+      <h1>Devis rapide</h1>
+      <p>Pour un travail ponctuel qui ne mérite pas d'entrer dans le catalogue — un praticien appelle, vous donnez un prix tout de suite.</p>
+    </div>
+    <div class="card">
+      <div class="field" style="margin-bottom:14px;">
+        <label>Description (facultatif)</label>
+        <input type="text" id="d-desc" placeholder="ex. Dr Ferrand — bridge 3 éléments" value="${escapeHtml(devisState.description||'')}">
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Temps de fabrication (h)</label><input type="number" min="0" step="0.1" id="d-temps" value="${devisState.tempsH}"></div>
+        <div class="field"><label>Coût matière (€)</label><input type="number" min="0" step="1" id="d-matiere" value="${devisState.matiere}"></div>
+      </div>
+      <div class="field" style="margin-top:14px; max-width:240px;">
+        <label>Marge supplémentaire (%)</label>
+        <input type="number" min="0" step="1" id="d-marge" value="${devisState.margeSuppPct}">
+      </div>
+      <div class="devis-result">
+        <div class="price num">${eur2(r.prixVente)}</div>
+        <div class="sub" style="margin:0;">prix HT · coût de revient ${eur2(r.coutRevient)} · marge ${eur2(r.margeEuro)} (${num(r.margePct,1)} %)</div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn" id="saveDevis">+ Enregistrer ce devis</button>
+        <button class="btn ghost" id="exportDevis">↓ Exporter ce devis</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Historique des devis</h2>
+      <div class="sub">Les devis enregistrés restent ici pour vous y référer plus tard — pratique quand un praticien rappelle.</div>
+      ${hist.length===0 ? '<div class="sub" style="margin:0;">Aucun devis enregistré pour l’instant.</div>' : `
+      <div class="rowlist">
+        ${hist.slice(0,25).map(h => `
+          <div class="rowitem" data-id="${h.id}" style="grid-template-columns:1fr auto auto; align-items:center;">
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">${escapeHtml(h.description || "Devis sans description")}</div>
+              <div class="sub" style="margin:2px 0 0;">${new Date(h.date).toLocaleDateString('fr-FR')} · ${num(h.tempsH,1)} h · ${num(h.margePct,1)} % de marge</div>
+            </div>
+            <div class="num" style="font-weight:700; white-space:nowrap;">${eur2(h.prixVente)}</div>
+            <button class="iconbtn" data-remove="devisHistory" data-id="${h.id}" title="Supprimer">✕</button>
+          </div>`).join("")}
+      </div>`}
+    </div>
+  `;
+}
+
+/* ============================= TAB: PILOTAGE ============================= */
+function renderPilotage(){
+  const { fixesGlobal, tauxMargeVar, seuil } = seuilRentabilite(state);
+  const ch = coutHoraire(state), th = tarifHoraire(state);
+  const heuresPourSeuil = th>0 ? seuil/th : 0;
+  const pct = Math.min(100, Math.max(0, 50)); // marker position placeholder mid; real gauge shows scale 0..seuil*1.6
+  const scaleMax = seuil * 1.6;
+  const markerPct = Math.min(96, (seuil/scaleMax)*100);
+  return `
+    <div class="pagehead">
+      <h1>Tableau de bord</h1>
+      <p>Le seuil de rentabilité : le chiffre d'affaires mensuel à atteindre avant de gagner le premier euro (chapitre « Le seuil de rentabilité »).</p>
+    </div>
+
+    <div class="card">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="l">Charges fixes globales</div>
+          <div class="v">${eur(fixesGlobal)}</div>
+          <div class="d">salaires chargés + frais fixes + amortissement</div>
+        </div>
+        <div class="kpi">
+          <div class="l">Taux de marge sur variable</div>
+          <div class="v">${num(tauxMargeVar*100,0)} %</div>
+          <div class="d">ce que laisse chaque euro facturé après matière</div>
+        </div>
+        <div class="kpi">
+          <div class="l">Seuil de rentabilité</div>
+          <div class="v" style="color:var(--accent)">${eur(seuil)}</div>
+          <div class="d">de chiffre d'affaires par mois</div>
+        </div>
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge"><div class="gauge-fill" style="width:100%"></div><div class="gauge-marker" style="left:${markerPct}%"></div></div>
+        <div class="gauge-labels"><span>0 €</span><span>Seuil : ${eur(seuil)}</span><span>${eur(scaleMax)}</span></div>
+      </div>
+      <div class="callout">En dessous de <b class="num">${eur(seuil)}</b> de chiffre d'affaires ce mois-ci, le laboratoire est en perte ; au-dessus, chaque euro facturé verse l'essentiel de sa marge au résultat. Soit environ <b class="num">${num(heuresPourSeuil,0)} heures</b> facturées au tarif actuel.</div>
+    </div>
+
+    <div class="card">
+      <h2>Pourquoi ce chiffre diffère du tarif horaire</h2>
+      <div class="sub" style="margin-bottom:0;">Dans les Réglages, la main-d'œuvre est comptée à l'heure produite (chapitre « Le juste prix »). Ici, elle est comptée comme une charge fixe mensuelle — un salarié coûte pareil qu'il produise beaucoup ou peu (chapitre « Le seuil de rentabilité »). Les deux calculs sont volontairement différents : l'un fixe un prix, l'autre dit si le mois est gagné.</div>
+    </div>
+
+    <div class="card">
+      <h2>Historique du tarif horaire</h2>
+      <div class="sub">Un instantané est enregistré automatiquement une fois par mois pour suivre son évolution dans le temps.</div>
+      ${state.tarifHistory.length===0 ? '<div class="sub" style="margin:0 0 12px;">Pas encore d’historique — repassez le mois prochain, ou figez-le dès maintenant.</div>' : `
+      <table class="market-table">
+        <thead><tr><th>Mois</th><th class="num">Tarif horaire</th><th class="num">Coût horaire</th></tr></thead>
+        <tbody>
+          ${state.tarifHistory.slice().reverse().slice(0,12).map(h=>`<tr><td>${h.month}</td><td class="num">${num(h.tarif,1)} €/h</td><td class="num">${num(h.cout,1)} €/h</td></tr>`).join("")}
+        </tbody>
+      </table>`}
+      <button class="btn ghost" id="snapshotTarifBtn" style="margin-top:12px;">Figer le tarif de ce mois maintenant</button>
+    </div>
+
+    ${renderTresorerie(state)}
+  `;
+}
+
+function renderTresorerie(s){
+  const avecCredit = s.machines.filter(m => Number(m.mensualite)>0 && Number(m.dureeCreditMoisRestant)>0);
+  if(avecCredit.length===0) return "";
+  const mensualiteCumulee = avecCredit.reduce((sum,m)=>sum+Number(m.mensualite),0);
+  const capitalRestant = avecCredit.reduce((sum,m)=>sum+Number(m.mensualite)*Number(m.dureeCreditMoisRestant),0);
+  return `
+    <div class="card">
+      <h2>Trésorerie — crédits machines en cours</h2>
+      <div class="sub">Ce que vos crédits machines vous coûtent encore, indépendamment de l'amortissement déjà compté dans votre prix (voir Réglages). Utile pour anticiper votre trésorerie, pas pour fixer vos prix.</div>
+      <table class="market-table">
+        <thead><tr><th>Machine</th><th class="num">Mensualité</th><th class="num">Mois restants</th><th class="num">Capital restant dû (estimé)</th></tr></thead>
+        <tbody>
+          ${avecCredit.map(m=>`<tr><td>${escapeHtml(m.nom)}</td><td class="num">${eur2(m.mensualite)}</td><td class="num">${num(m.dureeCreditMoisRestant,0)}</td><td class="num">${eur(Number(m.mensualite)*Number(m.dureeCreditMoisRestant))}</td></tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="sub" style="margin-top:12px; margin-bottom:0;">Total : <b class="num">${eur2(mensualiteCumulee)}</b> / mois · capital restant dû estimé <b class="num">${eur(capitalRestant)}</b></div>
+    </div>`;
+}
+
+/* ============================= TAB: MARCHÉ ============================= */
+function renderMarche(){
+  return `
+    <div class="pagehead">
+      <h1>Repères marché</h1>
+      <p>Ce qu'un laboratoire facture en général à un cabinet dentaire (prix de gros, hors taxes) — pas ce que le patient paie ensuite. Ces tarifs sont négociés de gré à gré et rarement publics : traitez-les comme un ordre de grandeur, pas comme une référence à suivre à la lettre.</p>
+    </div>
+
+    <div class="card">
+      <h2>Travaux courants</h2>
+      <div style="overflow-x:auto;">
+      <table class="market-table">
+        <thead><tr><th>Travail</th><th class="num">Fourchette basse</th><th class="num">Fourchette courante</th><th class="num">Haut de gamme</th></tr></thead>
+        <tbody>
+          <tr><td>Couronne céramo-métallique</td><td class="num">≈ 90–110 €</td><td class="num">110–150 €</td><td class="num">150–180 €</td></tr>
+          <tr><td>Couronne zircone monolithique</td><td class="num">≈ 100–120 €</td><td class="num">120–160 €</td><td class="num">160–200 €</td></tr>
+          <tr><td>Couronne céramique stratifiée</td><td class="num">≈ 130–160 €</td><td class="num">160–200 €</td><td class="num">200–260 €</td></tr>
+          <tr><td>Bridge, par élément</td><td colspan="3" style="color:var(--ink-soft); font-family:'Work Sans',sans-serif;">≈ voisin de la couronne équivalente correspondante, parfois légèrement dégressif au-delà de 3 éléments</td></tr>
+          <tr><td>Prothèse amovible résine partielle</td><td class="num">≈ 80–110 €</td><td class="num">110–150 €</td><td class="num">150–200 €</td></tr>
+          <tr><td>Châssis stellite</td><td class="num">≈ 160–200 €</td><td class="num">200–260 €</td><td class="num">260–320 €</td></tr>
+          <tr><td>Travail délocalisé (import)</td><td class="num">≈ 10–40 €</td><td class="num">—</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout amber"><b>À retenir</b> — un dentiste facture ensuite le patient environ 4,5 à 6 fois le prix du laboratoire (source Eurodentaire, chiffres pré-réforme 100 % Santé). Ne calez jamais vos prix sur ce que le patient paie : ce n'est pas votre prix.</div>
+      <div class="src">
+        Sources croisées (indicatives, à dates diverses) —
+        <a href="https://www.toutdentaire.com/content/23-cout-reel-d-une-prothese-dentaire-chez-le-prothesiste-dentaire" target="_blank" rel="noopener">Tout Dentaire, grille labo 2015</a>,
+        <a href="https://forum.eugenol.com/sujets/396244-tarif-des-prothesistes" target="_blank" rel="noopener">forum Eugenol, tarifs labos région lyonnaise</a>,
+        <a href="https://www.eurodentaire.com/la-situation-preoccupante-de-la-prothese-dentaire-en-france/" target="_blank" rel="noopener">Eurodentaire, situation du marché de la prothèse dentaire</a>,
+        <a href="https://www.laboratoirelda.com/wp-content/uploads/2020/03/LDA_TARIFS_V2_2020.pdf" target="_blank" rel="noopener">grille tarifaire LDA 2020 (plafonds conventionnels)</a>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Rentabilité du secteur</h2>
+      <div class="sub">Deux chiffres à ne pas confondre — le mot « marge » ne désigne pas la même chose selon le contexte.</div>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="kpi">
+          <div class="l">Marge nette moyenne</div>
+          <div class="v">8 – 20 %</div>
+          <div class="d">du chiffre d'affaires, une fois <b>toutes</b> les charges payées (salaires compris) — ce qui reste vraiment pour le laboratoire</div>
+        </div>
+        <div class="kpi">
+          <div class="l">Marge sur coûts variables</div>
+          <div class="v">65 – 75 %</div>
+          <div class="d">ce que laisse chaque euro facturé une fois la seule matière retirée — sert au seuil de rentabilité, pas encore la marge nette</div>
+        </div>
+      </div>
+      <div class="callout">Un labo qui dégage 70 % de marge sur variable n'a donc pas 70 % de marge nette : l'essentiel part ensuite dans les salaires et les frais fixes. La marge nette finale (8-20 %) est presque toujours proche de celle que le chapitre « Le juste prix » calcule sur l'heure de production — un bon repère pour situer les vôtres.</div>
+      <div class="src">
+        Sources —
+        <a href="https://bsness.fr/rentabilite-prothesiste-dentaire/" target="_blank" rel="noopener">bsness.fr, rentabilité d'un prothésiste dentaire en 2026</a>,
+        <a href="https://www.synergiedentaire.com/?p=4453" target="_blank" rel="noopener">enquête UNPPD-Xerfi sur les laboratoires de prothèse dentaire</a>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Coût de la main-d'œuvre</h2>
+      <div class="sub">Grille conventionnelle des prothésistes dentaires, accord du 15 juin 2026 (salaire brut mensuel, 151,67 h) — à charger d'environ 1,4 à 1,45 pour obtenir le coût employeur utilisé dans vos Réglages. Cet accord était encore en attente de son arrêté d'extension au Journal officiel au moment de la rédaction : vérifiez qu'il est bien entré en vigueur avant de vous y fier entièrement.</div>
+      <table class="market-table">
+        <thead><tr><th>Échelon</th><th class="num">Brut mensuel</th></tr></thead>
+        <tbody>
+          <tr><td>Technicien qualifié (TQ1 → TQ3)</td><td class="num">1 935 € → 2 246 €</td></tr>
+          <tr><td>Prothésiste hautement qualifié (PHQ1 → PHQ2)</td><td class="num">2 293 € → 2 522 €</td></tr>
+          <tr><td>Responsable de secteur</td><td class="num">2 755 €</td></tr>
+          <tr><td>Chef de laboratoire</td><td class="num">3 300 €</td></tr>
+        </tbody>
+      </table>
+      <div class="src">Source : <a href="https://www.juristique.org/conventionnel/salaires-prothesistes-dentaires-2026" target="_blank" rel="noopener">grille des salaires des prothésistes dentaires 2026, accord du 15 juin 2026</a>.</div>
+    </div>
+
+    <footer class="foot">Le Juste Prix — outil compagnon du livre <i>Le Manager de Laboratoire de Prothèse Dentaire</i>. Vos réglages et votre catalogue sont enregistrés automatiquement.</footer>
+  `;
+}
+
+/* ============================= HANDLERS ============================= */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function attachHandlers(){
+  document.querySelectorAll(".navbtn").forEach(b=>{
+    b.onclick = () => switchTab(b.dataset.tab);
+  });
+
+  // plain path fields (equipe, marge mode/valeur, variable, texte libre comme l'e-mail)
+  document.querySelectorAll("input[data-path], select[data-path]").forEach(el=>{
+    el.onchange = () => {
+      const isFreeText = el.tagName === "SELECT" || el.type === "email" || el.type === "text";
+      const v = isFreeText ? el.value : Math.max(0, parseFloat(el.value)||0);
+      setPath(state, el.dataset.path, v);
+      scheduleSave(); render();
+    };
+  });
+
+  // list item fields
+  document.querySelectorAll("input[data-list]").forEach(el=>{
+    el.onchange = () => {
+      const list = state[el.dataset.list];
+      const item = list.find(x=>x.id===el.dataset.id);
+      if(!item) return;
+      const field = el.dataset.field;
+      if(el.type === "number"){
+        item[field] = el.value === "" ? null : Math.max(0, parseFloat(el.value)||0);
+      } else {
+        item[field] = el.value;
+      }
+      scheduleSave(); render();
+    };
+  });
+
+  document.querySelectorAll("[data-remove]").forEach(btn=>{
+    btn.onclick = () => {
+      const list = btn.dataset.remove;
+      const id = btn.dataset.id;
+      const item = state[list].find(x=>x.id===id);
+      let msg = "Supprimer cet élément ?";
+      if(list === "matieres"){
+        const used = state.catalogue.some(it => (it.composants||[]).some(c=>c.matiereId===id));
+        msg = used
+          ? `Supprimer la matière « ${item?item.nom:''} » ?\n\nElle est utilisée dans un ou plusieurs travaux du catalogue : leur coût matière et leur prix seront recalculés sans elle (le composant restera affiché en anomalie, coût 0 €, jusqu'à ce que vous le corrigiez).`
+          : `Supprimer la matière « ${item?item.nom:''} » ?`;
+      } else if(list === "catalogue"){
+        msg = `Supprimer le travail « ${item?item.nom:''} » du catalogue ? Cette action est définitive.`;
+      } else if(list === "machines"){
+        msg = `Supprimer la machine « ${item?item.nom:''} » ? Son amortissement ne comptera plus dans vos frais fixes.`;
+      } else if(list === "fraisFixes"){
+        msg = `Supprimer le poste de charge « ${item?item.label:''} » ?`;
+      } else if(list === "devisHistory"){
+        msg = `Supprimer ce devis de l'historique ?`;
+      }
+      if(!confirm(msg)) return;
+      state[list] = state[list].filter(x=>x.id!==id);
+      scheduleSave(); render();
+    };
+  });
+
+  document.querySelectorAll("[data-duplicate]").forEach(btn=>{
+    btn.onclick = () => {
+      const it = state.catalogue.find(x=>x.id===btn.dataset.duplicate);
+      if(!it) return;
+      const copy = clone(it);
+      copy.id = uid();
+      copy.nom = it.nom + " (copie)";
+      copy.composants = (copy.composants||[]).map(c=>({ ...c, id: uid() }));
+      const idx = state.catalogue.findIndex(x=>x.id===it.id);
+      state.catalogue.splice(idx+1, 0, copy);
+      scheduleSave(); render();
+    };
+  });
+
+  const addFF = document.getElementById("addFraisFixe");
+  if(addFF) addFF.onclick = () => {
+    state.fraisFixes.push({ id: uid(), label: "Nouveau poste", montant: 0 });
+    scheduleSave(); render();
+  };
+  const addM = document.getElementById("addMachine");
+  if(addM) addM.onclick = () => {
+    state.machines.push({ id: uid(), nom: "Nouvelle machine", prixAchat: 0, dureeAns: 5, mensualite: null, dureeCreditMoisRestant: null, gainMensuel: null });
+    scheduleSave(); render();
+  };
+  const addA = document.getElementById("addActe");
+  if(addA) addA.onclick = () => {
+    state.catalogue.push({ id: uid(), nom: "Nouveau travail", tempsH: 1, margeSuppPct: 0, matiereAutre: 0, composants: [] });
+    scheduleSave(); render();
+  };
+
+  const addMat = document.getElementById("addMatiere");
+  if(addMat) addMat.onclick = () => {
+    state.matieres.push({ id: uid(), nom: "Nouvelle matière", prixAchat: 0, rendement: 1, unite: "unité" });
+    scheduleSave(); render();
+  };
+
+  // matière detail toggle (per acte card)
+  document.querySelectorAll("[data-toggle-acte]").forEach(btn=>{
+    btn.onclick = () => {
+      const id = btn.dataset.toggleActe;
+      if(expandedActes.has(id)) expandedActes.delete(id); else expandedActes.add(id);
+      render();
+    };
+  });
+
+  // composant fields (matiereId, quantite) inside a catalogue item
+  document.querySelectorAll("[data-comp-field]").forEach(el=>{
+    el.onchange = () => {
+      const it = state.catalogue.find(x=>x.id===el.dataset.acte);
+      if(!it) return;
+      const c = it.composants.find(x=>x.id===el.dataset.comp);
+      if(!c) return;
+      if(el.dataset.compField==="quantite") c.quantite = el.value===""?0:Math.max(0, parseFloat(el.value)||0);
+      else c.matiereId = el.value;
+      scheduleSave(); render();
+    };
+  });
+  document.querySelectorAll("[data-add-comp]").forEach(btn=>{
+    btn.onclick = () => {
+      const it = state.catalogue.find(x=>x.id===btn.dataset.addComp);
+      if(!it) return;
+      if(!Array.isArray(it.composants)) it.composants = [];
+      const first = state.matieres[0];
+      it.composants.push({ id: uid(), matiereId: first?first.id:"", quantite: 1 });
+      expandedActes.add(it.id);
+      scheduleSave(); render();
+    };
+  });
+  document.querySelectorAll("[data-remove-comp]").forEach(btn=>{
+    btn.onclick = () => {
+      if(!confirm("Retirer ce composant ?")) return;
+      const it = state.catalogue.find(x=>x.id===btn.dataset.acte);
+      if(!it) return;
+      it.composants = it.composants.filter(c=>c.id!==btn.dataset.comp);
+      scheduleSave(); render();
+    };
+  });
+
+  const exportBtn = document.getElementById("exportCsv");
+  if(exportBtn) exportBtn.onclick = () => {
+    let csv = "Travail;Temps (h);Matiere (EUR);Marge suppl (%);Cout de revient (EUR);Prix conseille (EUR);Marge (EUR);Marge (%)\n";
+    state.catalogue.forEach(it=>{
+      const r = acteCompute(state, it);
+      csv += [it.nom, it.tempsH, r.matiere.toFixed(2), it.margeSuppPct, r.coutRevient.toFixed(2), r.prixVente.toFixed(2), r.margeEuro.toFixed(2), r.margePct.toFixed(1)].join(";") + "\n";
+    });
+    downloadFile("catalogue-prix-laboratoire.csv", csv, "text/csv;charset=utf-8");
+  };
+
+  const backupExportBtn = document.getElementById("backupExportBtn");
+  if(backupExportBtn) backupExportBtn.onclick = backupExportNow;
+  const backupEmailBtn = document.getElementById("backupEmailBtn");
+  if(backupEmailBtn) backupEmailBtn.onclick = backupEmailDraft;
+  const backupImportBtn = document.getElementById("backupImportBtn");
+  const backupImportFile = document.getElementById("backupImportFile");
+  if(backupImportBtn && backupImportFile) backupImportBtn.onclick = () => backupImportFile.click();
+  if(backupImportFile) backupImportFile.onchange = () => {
+    const file = backupImportFile.files && backupImportFile.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => backupImportFromText(String(reader.result || ""));
+    reader.readAsText(file);
+    backupImportFile.value = "";
+  };
+  const autoBackupToggle = document.getElementById("autoBackupToggle");
+  if(autoBackupToggle) autoBackupToggle.onchange = () => { setAutoBackupEnabled(autoBackupToggle.checked); };
+  document.querySelectorAll("[data-restore-site]").forEach(btn=>{
+    btn.onclick = () => restoreSiteBackup(btn.dataset.restoreSite);
+  });
+
+  // devis rapide inline state
+  const dD = document.getElementById("d-desc");
+  const dT = document.getElementById("d-temps"), dM = document.getElementById("d-matiere"), dS = document.getElementById("d-marge");
+  if(dD) dD.onchange = () => { devisState.description = dD.value; };
+  if(dT) dT.onchange = () => { devisState.tempsH = Math.max(0, parseFloat(dT.value)||0); render(); };
+  if(dM) dM.onchange = () => { devisState.matiere = Math.max(0, parseFloat(dM.value)||0); render(); };
+  if(dS) dS.onchange = () => { devisState.margeSuppPct = Math.max(0, parseFloat(dS.value)||0); render(); };
+
+  const saveDevisBtn = document.getElementById("saveDevis");
+  if(saveDevisBtn) saveDevisBtn.onclick = () => {
+    const r = acteCompute(state, devisState);
+    state.devisHistory.unshift({
+      id: uid(), date: new Date().toISOString(), description: devisState.description || "",
+      tempsH: devisState.tempsH, matiere: devisState.matiere, margeSuppPct: devisState.margeSuppPct,
+      coutRevient: r.coutRevient, prixVente: r.prixVente, margeEuro: r.margeEuro, margePct: r.margePct,
+    });
+    if(state.devisHistory.length > 200) state.devisHistory = state.devisHistory.slice(0, 200);
+    scheduleSave(); render();
+  };
+
+  const exportDevisBtn = document.getElementById("exportDevis");
+  if(exportDevisBtn) exportDevisBtn.onclick = () => {
+    const r = acteCompute(state, devisState);
+    const d = new Date();
+    const dateStr = d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+    const lines = [
+      'DEVIS — Le Juste Prix', 'Date : ' + dateStr,
+      devisState.description ? ('Description : ' + devisState.description) : null, '',
+      'Temps de fabrication : ' + num(devisState.tempsH, 2) + ' h',
+      'Coût matière : ' + eur2(devisState.matiere),
+      'Marge supplémentaire : ' + num(devisState.margeSuppPct, 1) + ' %', '',
+      'Coût de revient : ' + eur2(r.coutRevient),
+      'Prix conseillé (HT) : ' + eur2(r.prixVente),
+      'Marge : ' + eur2(r.margeEuro) + ' (' + num(r.margePct, 1) + ' %)',
+    ].filter(l => l != null).join('\n');
+    downloadFile('devis-' + d.toISOString().slice(0,10) + '.txt', lines, "text/plain;charset=utf-8");
+  };
+
+  const syncTaux = document.getElementById("syncTauxVariable");
+  if(syncTaux) syncTaux.onclick = (e) => {
+    e.preventDefault();
+    const avg = catalogueMoyenneTauxVariable(state);
+    if(avg!=null){ state.variable.tauxCoutVariablePct = Math.round(avg*10)/10; scheduleSave(); render(); }
+  };
+
+  const snapshotBtn = document.getElementById("snapshotTarifBtn");
+  if(snapshotBtn) snapshotBtn.onclick = forceSnapshotTarif;
+}
+
+initCapabilities();
+</script>
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
